@@ -1,0 +1,29 @@
+name: 同步 Cloud Mail 正式版本
+
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-cloud-mail-release
+
+jobs:
+  sync:
+    if: github.repository == 'TX104/cloud-mail' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: 检出 fork 的 main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 检查新版本并创建升级 PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/sync-cloud-mail-release.sh
